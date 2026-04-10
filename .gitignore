@@ -35,3 +35,7 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### GitHub 제외 디렉토리 ###
+src/main/resources/application.properties
+src/test/
