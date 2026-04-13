@@ -54,7 +54,7 @@ public class ScheduleController {
         return patchScheduleAPI;
 
 
-//        ReponseEntity<> 처리 후.. 
+//        ReponseEntity<> 처리 후..
 //        try {
 //            // 예외가 발생하는 코드
 //            SchedulePatchResponseDto patchScheduleAPI = scheduleService.patchSchedule(id, patchRequestDto);
