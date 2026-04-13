@@ -54,7 +54,10 @@ public class ScheduleController {
         return patchScheduleAPI;
 
 
-//        ReponseEntity<> 처리 후..
+//        ReponseEntity<> 처리 후.. => Web 기능
+        // 응답을 내보낼 때 조작(바디나 헤더)할 때 미리 기능으로 만들어져 있지 않다면 피곤해짐!
+        // 응답 구조를 잘 다룰 수 있게 미리 객체로 만들어 놓은 것이 ResponseEntity => 응답 구조를 꼼꼼하게 볼 수 있는 객체
+
 //        try {
 //            // 예외가 발생하는 코드
 //            SchedulePatchResponseDto patchScheduleAPI = scheduleService.patchSchedule(id, patchRequestDto);
@@ -69,8 +72,13 @@ public class ScheduleController {
 //            // 예외처리
 //            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build(); // 상태코드만 보낼 수 있음
 //        }
+    }
 
 
+    // 일정삭제
+    @DeleteMapping("{id}")
+    public void deleteScheduleAPI(@PathVariable Long id, @RequestBody ScheduleDeleteRequestDto deleteRequestDto) {
+        scheduleService.deleteSchedule(id, deleteRequestDto);
     }
 
 

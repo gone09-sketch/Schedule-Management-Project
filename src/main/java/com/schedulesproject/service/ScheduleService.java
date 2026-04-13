@@ -141,6 +141,23 @@ public class ScheduleService {
         return patchResponse;
     }
 
+    // 일정삭제
+    @Transactional
+    public void deleteSchedule(Long id, ScheduleDeleteRequestDto deleteRequestDto) {
+        Schedule delete= scheduleRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"해당 일정이 존재하지 않습니다."));
+
+        // 비밀번호 검증
+        if (!delete.getPassword().equals(deleteRequestDto.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"비밀번호가 일치하지 않습니다.");
+        }
+
+        // 일정 삭제 처리
+        scheduleRepository.deleteById(id);
+
+    }
+
+
 
 
 
