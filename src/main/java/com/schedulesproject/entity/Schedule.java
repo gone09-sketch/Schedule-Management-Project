@@ -71,7 +71,9 @@ public class Schedule {
         return name;
     }
 
-    //password는 API 응답 X
+    public String getPassword() {
+        return password;
+    }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
@@ -81,6 +83,13 @@ public class Schedule {
         return updatedAt;
     }
 
+
+    // update
+    public void update(String title, String name) {
+        //null이 아닐 때만 변경, null인 경우 기존 데이터 유지
+        if(title != null) this.title = title;
+        if(name != null) this.name = name;
+    }
 
 
 

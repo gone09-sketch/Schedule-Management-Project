@@ -1,15 +1,16 @@
 package com.schedulesproject.service;
 
-import com.schedulesproject.dto.ScheduleCreateRequestDto;
-import com.schedulesproject.dto.ScheduleCreateResponseDto;
-import com.schedulesproject.dto.ScheduleGetResponseDto;
+import com.schedulesproject.dto.*;
 import com.schedulesproject.entity.Schedule;
 import com.schedulesproject.repository.ScheduleRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
 
 @Service
 
@@ -45,7 +46,7 @@ public class ScheduleService {
         // 저장 -> repository
         /**
          * newSchedule -> 아직 저장되지 않은 데이터
-         * savedSchedule -> 저장이 되어 id와 createdAt, updatedAt 이 생성이 된 데이터
+         * savedSchedule -> 저장이 되어 id와 createdAt, updatedAt 생성이 된 데이터
          */
         Schedule savedSchedule = scheduleRepository.save(newSchedule);
 
@@ -61,13 +62,14 @@ public class ScheduleService {
         return createResponse;
     }
 
+
     // 일정 선택 조회
     @Transactional(readOnly = true)
     public ScheduleGetResponseDto getOneSchedule(Long id) {
 
         // repository에서 해당 id 데이터 찾아오기
         Schedule findOneSchedule  = scheduleRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("일정이 존재하지 않습니다."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"해당 일정이 존재하지 않습니다."));
 
         // 반환 -> controller
         ScheduleGetResponseDto getOneResponse = new ScheduleGetResponseDto(
@@ -106,6 +108,40 @@ public class ScheduleService {
 
         return getAllSchedule;
     }
+
+
+    // 일정 수정
+    @Transactional
+    public SchedulePatchResponseDto patchSchedule(Long id, SchedulePatchRequestDto patchRequestDto) {
+
+        // repository에서 해당 id 데이터 가져오기
+        Schedule updateSchedule = scheduleRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"해당 일정이 존재하지 않습니다."));
+
+        // 비밀번호 검증
+        if (!updateSchedule.getPassword().equals(patchRequestDto.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"비밀번호가 일치하지 않습니다.");
+        }
+
+        // 수정내용 update
+        updateSchedule.update(
+                patchRequestDto.getTitle(),
+                patchRequestDto.getName()
+        );
+
+        // 반환 -> controller
+        SchedulePatchResponseDto patchResponse = new SchedulePatchResponseDto(
+                updateSchedule.getId(),
+                updateSchedule.getTitle(),
+                updateSchedule.getDescription(),
+                updateSchedule.getName(),
+                updateSchedule.getCreatedAt(),
+                updateSchedule.getUpdatedAt()
+        );
+        return patchResponse;
+    }
+
+
 
 
 

@@ -1,9 +1,9 @@
 package com.schedulesproject.controller;
 
-import com.schedulesproject.dto.ScheduleCreateRequestDto;
-import com.schedulesproject.dto.ScheduleCreateResponseDto;
-import com.schedulesproject.dto.ScheduleGetResponseDto;
+import com.schedulesproject.dto.*;
 import com.schedulesproject.service.ScheduleService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -45,6 +45,32 @@ public class ScheduleController {
     public ScheduleGetResponseDto getOneScheduleAPI(@PathVariable Long id) {
         ScheduleGetResponseDto getOneResponseAPI = scheduleService.getOneSchedule(id);
         return getOneResponseAPI;
+    }
+
+    // 일정수정
+    @PatchMapping("/{id}")
+    public SchedulePatchResponseDto patchScheduleAPI(@PathVariable Long id, @RequestBody SchedulePatchRequestDto patchRequestDto) {
+        SchedulePatchResponseDto patchScheduleAPI = scheduleService.patchSchedule(id, patchRequestDto);
+        return patchScheduleAPI;
+
+
+//        ReponseEntity<> 처리 후.. 
+//        try {
+//            // 예외가 발생하는 코드
+//            SchedulePatchResponseDto patchScheduleAPI = scheduleService.patchSchedule(id, patchRequestDto);
+//            return ResponseEntity.status(HttpStatus.OK).body(patchScheduleAPI);
+//
+//            // 문제점
+//            /**
+//             * 1. Service에서 IllegalArgumentException가 2개 있어서 일정이 없을 때와 비밀번호가 일치하지 않을 때 모두 403
+//             * 2. 예외 메세지를 보여줄 수 없다(호출한 쪽에서 읽을 수 없다). (상태코드만 알 수 있음)
+//             */
+//        } catch (IllegalArgumentException e) {
+//            // 예외처리
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build(); // 상태코드만 보낼 수 있음
+//        }
+
+
     }
 
 
