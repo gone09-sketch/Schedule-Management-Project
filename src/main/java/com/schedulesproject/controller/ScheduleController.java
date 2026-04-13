@@ -2,11 +2,11 @@ package com.schedulesproject.controller;
 
 import com.schedulesproject.dto.ScheduleCreateRequestDto;
 import com.schedulesproject.dto.ScheduleCreateResponseDto;
+import com.schedulesproject.dto.ScheduleGetResponseDto;
 import com.schedulesproject.service.ScheduleService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @RestController
@@ -32,6 +32,21 @@ public class ScheduleController {
         ScheduleCreateResponseDto createResponseAPI = scheduleService.createSchedule(requestDto);
         return createResponseAPI;
     }
+
+    // 전체 일정조회
+    @GetMapping
+    public List<ScheduleGetResponseDto> getAllSchedules(@RequestParam(required = false) String name) {
+        List<ScheduleGetResponseDto> getAllResponseAPI = scheduleService.getAllSchedule(name);
+        return getAllResponseAPI;
+    }
+
+    // 선택 일정조회
+    @GetMapping("/{id}")
+    public ScheduleGetResponseDto getOneScheduleAPI(@PathVariable Long id) {
+        ScheduleGetResponseDto getOneResponseAPI = scheduleService.getOneSchedule(id);
+        return getOneResponseAPI;
+    }
+
 
 
 

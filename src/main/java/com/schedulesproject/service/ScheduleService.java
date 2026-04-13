@@ -2,10 +2,14 @@ package com.schedulesproject.service;
 
 import com.schedulesproject.dto.ScheduleCreateRequestDto;
 import com.schedulesproject.dto.ScheduleCreateResponseDto;
+import com.schedulesproject.dto.ScheduleGetResponseDto;
 import com.schedulesproject.entity.Schedule;
 import com.schedulesproject.repository.ScheduleRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 
@@ -23,7 +27,8 @@ public class ScheduleService {
 
     // 기능
 
-    // 받아온 데이터 저장
+    // 일정 생성
+        // 받아온 데이터 저장
     @Transactional
     public ScheduleCreateResponseDto createSchedule(ScheduleCreateRequestDto requestDto){
         // 객체 생성 - entity
@@ -55,4 +60,54 @@ public class ScheduleService {
         );
         return createResponse;
     }
+
+    // 일정 선택 조회
+    @Transactional(readOnly = true)
+    public ScheduleGetResponseDto getOneSchedule(Long id) {
+
+        // repository에서 해당 id 데이터 찾아오기
+        Schedule findOneSchedule  = scheduleRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("일정이 존재하지 않습니다."));
+
+        // 반환 -> controller
+        ScheduleGetResponseDto getOneResponse = new ScheduleGetResponseDto(
+                findOneSchedule.getId(),
+                findOneSchedule.getTitle(),
+                findOneSchedule.getDescription(),
+                findOneSchedule.getName(),
+                findOneSchedule.getCreatedAt(),
+                findOneSchedule.getUpdatedAt()
+        );
+        return getOneResponse;
+    }
+
+
+    // 일정 전체 조회
+    @Transactional(readOnly = true)
+    public List<ScheduleGetResponseDto> getAllSchedule(String name) {
+
+        List<ScheduleGetResponseDto> getAllSchedule = scheduleRepository.findAll().stream()
+                // name이 null 전체조회, 아니면 name필터링
+                // 중간 연산 등록
+                .filter(schedule -> {
+                    if(name == null) return true;
+                    return schedule.getName().equals(name);
+                })
+                .map(schedule -> new ScheduleGetResponseDto(
+                        schedule.getId(),
+                        schedule.getTitle(),
+                        schedule.getDescription(),
+                        schedule.getName(),
+                        schedule.getCreatedAt(),
+                        schedule.getUpdatedAt()
+                ))
+                // 최종 연산
+                .collect(Collectors.toList());
+
+        return getAllSchedule;
+    }
+
+
+
+
 }
