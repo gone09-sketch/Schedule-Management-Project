@@ -2,11 +2,12 @@ package com.schedulesproject.service;
 
 import com.schedulesproject.dto.*;
 import com.schedulesproject.entity.Schedule;
+import com.schedulesproject.exception.InvalidPasswordException;
+import com.schedulesproject.exception.ScheduleNotFoundException;
 import com.schedulesproject.repository.ScheduleRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,9 +34,7 @@ public class ScheduleService {
     @Transactional
     public ScheduleCreateResponseDto createSchedule(ScheduleCreateRequestDto requestDto){
         // 객체 생성 - entity
-        /**
-         * DB에 저장할 수 있는 건 entity만 가능하기 때문에 객체를 생성해줘야 한다.
-         */
+        /* DB에 저장할 수 있는 건 entity만 가능하기 때문에 객체를 생성해줘야 한다.*/
         Schedule newSchedule = new Schedule(
                 requestDto.getTitle(),
                 requestDto.getDescription(),
@@ -44,10 +43,8 @@ public class ScheduleService {
         );
 
         // 저장 -> repository
-        /**
-         * newSchedule -> 아직 저장되지 않은 데이터
-         * savedSchedule -> 저장이 되어 id와 createdAt, updatedAt 생성이 된 데이터
-         */
+        /* newSchedule -> 아직 저장되지 않은 데이터
+         * savedSchedule -> 저장이 되어 id와 createdAt, updatedAt 생성이 된 데이터 */
         Schedule savedSchedule = scheduleRepository.save(newSchedule);
 
         // 반환 -> controller
@@ -65,11 +62,11 @@ public class ScheduleService {
 
     // 일정 선택 조회
     @Transactional(readOnly = true)
-    public ScheduleGetResponseDto getOneSchedule(Long id) {
+    public ScheduleGetResponseDto getOneSchedule(Long scheduleId) {
 
         // repository에서 해당 id 데이터 찾아오기
-        Schedule findOneSchedule  = scheduleRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"해당 일정이 존재하지 않습니다."));
+        Schedule findOneSchedule  = scheduleRepository.findById(scheduleId)
+                .orElseThrow(() -> new ScheduleNotFoundException());
 
         // 반환 -> controller
         ScheduleGetResponseDto getOneResponse = new ScheduleGetResponseDto(
@@ -112,15 +109,15 @@ public class ScheduleService {
 
     // 일정 수정
     @Transactional
-    public SchedulePatchResponseDto patchSchedule(Long id, SchedulePatchRequestDto patchRequestDto) {
+    public SchedulePatchResponseDto patchSchedule(Long scheduleId, SchedulePatchRequestDto patchRequestDto) {
 
         // repository에서 해당 id 데이터 가져오기
-        Schedule updateSchedule = scheduleRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"해당 일정이 존재하지 않습니다."));
+        Schedule updateSchedule = scheduleRepository.findById(scheduleId)
+                .orElseThrow(() -> new ScheduleNotFoundException());
 
         // 비밀번호 검증
         if (!updateSchedule.getPassword().equals(patchRequestDto.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"비밀번호가 일치하지 않습니다.");
+            throw new InvalidPasswordException();
         }
 
         // 수정내용 update
@@ -143,17 +140,17 @@ public class ScheduleService {
 
     // 일정삭제
     @Transactional
-    public void deleteSchedule(Long id, ScheduleDeleteRequestDto deleteRequestDto) {
-        Schedule delete= scheduleRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"해당 일정이 존재하지 않습니다."));
+    public void deleteSchedule(Long scheduleId, ScheduleDeleteRequestDto deleteRequestDto) {
+        Schedule delete= scheduleRepository.findById(scheduleId)
+                .orElseThrow(() -> new ScheduleNotFoundException());
 
         // 비밀번호 검증
         if (!delete.getPassword().equals(deleteRequestDto.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"비밀번호가 일치하지 않습니다.");
+            throw new InvalidPasswordException();
         }
 
         // 일정 삭제 처리
-        scheduleRepository.deleteById(id);
+        scheduleRepository.deleteById(scheduleId);
 
     }
 
